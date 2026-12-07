@@ -28,3 +28,15 @@ def get_day1_input():
         raise FailedFetch(f"Failed to fetch input data: {response.status_code}")
 
     return response.text.strip().splitlines()
+
+
+def get_day2_input():
+    url = "https://adventofcode.com/2026/day/2/input"
+
+    response = requests.get(
+        url,
+        cookies={"session": cookie},
+        timeout=10,
+    )
+
+    return response.text
