@@ -2,7 +2,7 @@ from . import puzzle
 
 
 def main() -> None:
-    get_day3_solution()
+    get_day4_solution()
 
 
 from collections import Counter
@@ -102,7 +102,10 @@ def get_day3_solution() -> None:
     # For part two, any pair of trees can be the endpoints of one side of a
     # square. Rotating that side vector 90 degrees gives the other two corners.
     tree_points = {
-        (x, y) for y, row in enumerate(input_data) for x, tile in enumerate(row) if tile == "#"
+        (x, y)
+        for y, row in enumerate(input_data)
+        for x, tile in enumerate(row)
+        if tile == "#"
     }
 
     rotated_square_count = 0
@@ -129,3 +132,58 @@ def get_day3_solution() -> None:
 
     print("#Second Part")
     print(f"solution: {rotated_square_count}")
+
+
+def get_day4_solution() -> None:
+    input_data = puzzle.get_day4_input()
+
+    s1 = 0
+
+    for barcode in input_data:
+        n = len(barcode)
+        min_instructions = n
+        for p in range(1, n + 1):
+            slots: list[str | None] = [None] * p
+            ok = True
+            for i, c in enumerate(barcode):
+                if c == "?":
+                    continue
+                j = i % p
+                if slots[j] is None:
+                    slots[j] = c
+                elif slots[j] != c:
+                    ok = False
+                    break
+            if ok:
+                min_instructions = p
+                break
+        s1 += min_instructions
+
+    print("Day 4")
+    print("#First Part")
+    print(f"solution: {s1}")
+    print(f"solution: {s1}")
+
+    s2 = 0
+
+    barcode = "".join(input_data)
+    n = len(barcode)
+    min_instructions = n
+    for p in range(1, n + 1):
+        slots: list[str | None] = [None] * p
+        ok = True
+        for i, c in enumerate(barcode):
+            if c == "?":
+                continue
+            j = i % p
+            if slots[j] is None:
+                slots[j] = c
+            elif slots[j] != c:
+                ok = False
+                break
+        if ok:
+            s2 = min_instructions = p
+            break
+    s2 = min_instructions
+    print("#Second Part")
+    print(f"solution: {s2}")
