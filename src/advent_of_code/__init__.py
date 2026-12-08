@@ -2,7 +2,7 @@ from . import puzzle
 
 
 def main() -> None:
-    get_day2_solution()
+    get_day3_solution()
 
 
 from collections import Counter
@@ -68,4 +68,64 @@ def get_day2_solution() -> None:
         robot_index = colors.index(best)
         left[best] -= 1
 
-    print(total)
+    s2 = total
+
+    print("#Second Part")
+    print(f"solution: {s2}")
+
+
+def get_day3_solution() -> None:
+    input_data = puzzle.get_day3_input()
+
+    # Columns containing a tree for each row.
+    trees = [{x for x, tile in enumerate(row) if tile == "#"} for row in input_data]
+
+    square_count = 0
+
+    # A square is defined by its top row y1, bottom row y2, and left column x.
+    # For it to be a square (not a rectangle), the horizontal side must equal
+    # the vertical side: right column = x + (y2 - y1).
+    for y1 in range(len(trees)):
+        for y2 in range(y1 + 1, len(trees)):
+            size = y2 - y1
+            # Columns that have a tree in both the top and bottom rows.
+            common_columns = trees[y1] & trees[y2]
+
+            for x in common_columns:
+                if x + size in common_columns:
+                    square_count += 1
+
+    print("Day 3")
+    print("#First Part")
+    print(f"solution: {square_count}")
+
+    # For part two, any pair of trees can be the endpoints of one side of a
+    # square. Rotating that side vector 90 degrees gives the other two corners.
+    tree_points = {
+        (x, y) for y, row in enumerate(input_data) for x, tile in enumerate(row) if tile == "#"
+    }
+
+    rotated_square_count = 0
+
+    for ax, ay in tree_points:
+        for bx, by in tree_points:
+            if (ax, ay) == (bx, by):
+                continue
+
+            dx = bx - ax
+            dy = by - ay
+
+            # Rotate the side vector (dx, dy) by 90 degrees to find the corners.
+            cx = bx - dy
+            cy = by + dx
+            px = ax - dy
+            py = ay + dx
+
+            if (cx, cy) in tree_points and (px, py) in tree_points:
+                rotated_square_count += 1
+
+    # Each square is found once for each of its four sides.
+    rotated_square_count //= 4
+
+    print("#Second Part")
+    print(f"solution: {rotated_square_count}")
