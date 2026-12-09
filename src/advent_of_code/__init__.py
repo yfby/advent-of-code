@@ -192,21 +192,25 @@ def get_day4_solution() -> None:
 def get_day5_solution() -> None:
     buttons = puzzle.get_day5_input().split()
 
-    def press(value: int, button: str) -> int:
+    def press(value: int, button: str, max_value: int | None = None) -> int:
         if button == "[oct]":
-            return int(f"{value:o}")
-        if button == "[bksp]":
-            return value // 10 if value >= 10 else 0
-        if button.startswith("[*"):
-            return value * int(button[2:-1])
-        if button.startswith("[/"):
-            return value // int(button[2:-1])
-        if "->" in button:
+            result = int(f"{value:o}")
+        elif button == "[bksp]":
+            result = value // 10 if value >= 10 else 0
+        elif button.startswith("[*"):
+            result = value * int(button[2:-1])
+        elif button.startswith("[/"):
+            result = value // int(button[2:-1])
+        elif "->" in button:
             old, new = button[1:-1].split("->")
-            return int(str(value).replace(old, new))
+            result = int(str(value).replace(old, new))
+        else:
+            digit = button[1:-1]
+            result = int(digit) if value == 0 else int(str(value) + digit)
 
-        digit = button[1:-1]
-        return int(digit) if value == 0 else int(str(value) + digit)
+        if max_value is not None and result > max_value:
+            return value
+        return result
 
     reachable = {0}
     frontier = {0}
@@ -219,4 +223,18 @@ def get_day5_solution() -> None:
 
     print("Day 5")
     print("#First Part")
+    print(f"solution: {sum(reachable)}")
+
+    reachable = {0}
+    stack = [0]
+
+    while stack:
+        value = stack.pop()
+        for button in buttons:
+            next_value = press(value, button, 9999)
+            if next_value not in reachable:
+                reachable.add(next_value)
+                stack.append(next_value)
+
+    print("#Second Part")
     print(f"solution: {sum(reachable)}")
