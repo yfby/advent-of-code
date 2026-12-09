@@ -2,7 +2,7 @@ from . import puzzle
 
 
 def main() -> None:
-    get_day4_solution()
+    get_day5_solution()
 
 
 from collections import Counter
@@ -187,3 +187,36 @@ def get_day4_solution() -> None:
     s2 = min_instructions
     print("#Second Part")
     print(f"solution: {s2}")
+
+
+def get_day5_solution() -> None:
+    buttons = puzzle.get_day5_input().split()
+
+    def press(value: int, button: str) -> int:
+        if button == "[oct]":
+            return int(f"{value:o}")
+        if button == "[bksp]":
+            return value // 10 if value >= 10 else 0
+        if button.startswith("[*"):
+            return value * int(button[2:-1])
+        if button.startswith("[/"):
+            return value // int(button[2:-1])
+        if "->" in button:
+            old, new = button[1:-1].split("->")
+            return int(str(value).replace(old, new))
+
+        digit = button[1:-1]
+        return int(digit) if value == 0 else int(str(value) + digit)
+
+    reachable = {0}
+    frontier = {0}
+
+    for _ in range(3):
+        frontier = {
+            press(value, button) for value in frontier for button in buttons
+        }
+        reachable |= frontier
+
+    print("Day 5")
+    print("#First Part")
+    print(f"solution: {sum(reachable)}")
