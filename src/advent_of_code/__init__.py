@@ -272,9 +272,10 @@ def get_day6_solution() -> None:
 
     # The lights form an n by n grid, so the middle is at ((n - 1) // 2) twice.
     size = isqrt(len(graph))
+    coordinates: dict[int, tuple[int, int]] = {}
 
     if size == 1:
-        middle_id = next(iter(graph))
+        coordinates[next(iter(graph))] = (0, 0)
     else:
         # In a grid, corners are the only lights with two connections.
         corners = [light for light, neighbors in graph.items() if len(neighbors) == 2]
@@ -292,20 +293,65 @@ def get_day6_solution() -> None:
 
         from_adjacent = distances(adjacent_corner)
 
-        middle = (size - 1) // 2
-        middle_id = None
-
         for light in graph:
             # With corner at (0, 0) and adjacent_corner at (n - 1, 0):
             # distance_to_corner = x + y
             # distance_to_adjacent = (n - 1 - x) + y
             x = (from_corner[light] - from_adjacent[light] + size - 1) // 2
             y = from_corner[light] - x
+            coordinates[light] = (x, y)
 
-            if (x, y) == (middle, middle):
-                middle_id = light
-                break
+    middle = (size - 1) // 2
+    middle_id = next(
+        light for light, position in coordinates.items() if position == (middle, middle)
+    )
 
     print("Day 6")
     print("#First Part")
     print(f"solution: {middle_id}")
+
+    def orientations(x: int, y: int) -> list[tuple[int, int]]:
+        # The eight rotations and reflections of a square grid.
+        return [
+            (x, y),
+            (-x, y),
+            (x, -y),
+            (-x, -y),
+            (y, x),
+            (-y, x),
+            (y, -x),
+            (-y, -x),
+        ]
+
+    # The required positions of lights 1, 2, and 3 give the grid's orientation.
+    target_positions = ((47, 30), (29, 59), (56, 35))
+    anchor_1, anchor_2, anchor_3 = (coordinates[light] for light in (1, 2, 3))
+    target_1, target_2, target_3 = target_positions
+
+    our_side_1 = (anchor_2[0] - anchor_1[0], anchor_2[1] - anchor_1[1])
+    our_side_2 = (anchor_3[0] - anchor_1[0], anchor_3[1] - anchor_1[1])
+    target_side_1 = (target_2[0] - target_1[0], target_2[1] - target_1[1])
+    target_side_2 = (target_3[0] - target_1[0], target_3[1] - target_1[1])
+
+    light_2026 = None
+
+    for index in range(8):
+        if (
+            orientations(*our_side_1)[index] == target_side_1
+            and orientations(*our_side_2)[index] == target_side_2
+        ):
+            rotated_anchor = orientations(*anchor_1)[index]
+            offset_x = target_1[0] - rotated_anchor[0]
+            offset_y = target_1[1] - rotated_anchor[1]
+
+            rotated_light = orientations(*coordinates[2026])[index]
+            light_2026 = (
+                rotated_light[0] + offset_x,
+                rotated_light[1] + offset_y,
+            )
+            break
+
+    assert light_2026 is not None
+
+    print("#Second Part")
+    print(f"solution: {light_2026[0]},{light_2026[1]}")
