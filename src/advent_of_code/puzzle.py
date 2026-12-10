@@ -88,3 +88,18 @@ def get_day5_input():
         raise FailedFetch(f"Failed to fetch input data: {response.status_code}")
 
     return response.text.strip()
+
+
+def get_day6_input():
+    url = "https://adventofcode.com/2026/day/6/input"
+
+    response = requests.get(
+        url,
+        cookies={"session": cookie},
+        timeout=10,
+    )
+
+    if response.status_code != 200:
+        raise FailedFetch(f"Failed to fetch input data: {response.status_code}")
+
+    return response.text.strip().splitlines()

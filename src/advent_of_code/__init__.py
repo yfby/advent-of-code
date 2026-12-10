@@ -2,10 +2,11 @@ from . import puzzle
 
 
 def main() -> None:
-    get_day5_solution()
+    get_day6_solution()
 
 
-from collections import Counter
+from collections import Counter, deque
+from math import isqrt
 
 
 def get_day1_solution() -> None:
@@ -238,3 +239,73 @@ def get_day5_solution() -> None:
 
     print("#Second Part")
     print(f"solution: {sum(reachable)}")
+
+
+def get_day6_solution() -> None:
+    input_data = puzzle.get_day6_input()
+
+    graph: dict[int, set[int]] = {}
+
+    for line in input_data:
+        light, connections = line.split("-", 1)
+        light_id = int(light)
+        graph.setdefault(light_id, set())
+
+        for connection in connections.split(","):
+            other_id = int(connection)
+            graph.setdefault(other_id, set())
+            graph[light_id].add(other_id)
+            graph[other_id].add(light_id)
+
+    def distances(start: int) -> dict[int, int]:
+        result = {start: 0}
+        queue = deque([start])
+
+        while queue:
+            current = queue.popleft()
+            for neighbor in graph[current]:
+                if neighbor not in result:
+                    result[neighbor] = result[current] + 1
+                    queue.append(neighbor)
+
+        return result
+
+    # The lights form an n by n grid, so the middle is at ((n - 1) // 2) twice.
+    size = isqrt(len(graph))
+
+    if size == 1:
+        middle_id = next(iter(graph))
+    else:
+        # In a grid, corners are the only lights with two connections.
+        corners = [light for light, neighbors in graph.items() if len(neighbors) == 2]
+
+        # Pick one corner as the origin.
+        corner = corners[0]
+        from_corner = distances(corner)
+
+        # An adjacent corner is a different corner one grid side away.
+        adjacent_corner = next(
+            other
+            for other in corners
+            if other != corner and from_corner[other] == size - 1
+        )
+
+        from_adjacent = distances(adjacent_corner)
+
+        middle = (size - 1) // 2
+        middle_id = None
+
+        for light in graph:
+            # With corner at (0, 0) and adjacent_corner at (n - 1, 0):
+            # distance_to_corner = x + y
+            # distance_to_adjacent = (n - 1 - x) + y
+            x = (from_corner[light] - from_adjacent[light] + size - 1) // 2
+            y = from_corner[light] - x
+
+            if (x, y) == (middle, middle):
+                middle_id = light
+                break
+
+    print("Day 6")
+    print("#First Part")
+    print(f"solution: {middle_id}")
