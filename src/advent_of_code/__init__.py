@@ -2,9 +2,10 @@ from . import puzzle
 
 
 def main() -> None:
-    get_day6_solution()
+    get_day7_solution()
 
 
+import re
 from collections import Counter, deque
 from math import isqrt
 
@@ -355,3 +356,75 @@ def get_day6_solution() -> None:
 
     print("#Second Part")
     print(f"solution: {light_2026[0]},{light_2026[1]}")
+
+
+def get_day7_solution() -> None:
+    input_data = puzzle.get_day7_input()
+
+    locations: dict[str, tuple[int, int]] = {}
+    relative: list[tuple[str, tuple[int, int], str]] = []
+    between: list[tuple[str, str, str]] = []
+
+    for line in input_data:
+        if match := re.fullmatch(r"(\w+) is at (-?\d+),(-?\d+)", line):
+            locations[match.group(1)] = (int(match.group(2)), int(match.group(3)))
+        elif match := re.fullmatch(r"(\w+) is ([+-]\d+),([+-]\d+) from (\w+)", line):
+            relative.append(
+                (
+                    match.group(1),
+                    (int(match.group(2)), int(match.group(3))),
+                    match.group(4),
+                )
+            )
+        elif match := re.fullmatch(r"(\w+) is between (\w+) and (\w+)", line):
+            between.append((match.group(1), match.group(2), match.group(3)))
+        else:
+            raise ValueError(f"Unrecognised instruction: {line}")
+
+    # Resolve every location whose coordinates can be derived from a known
+    # location. Instructions for unrelated locations are simply left unresolved.
+    changed = True
+    while changed:
+        changed = False
+
+        for name, (dx, dy), reference in relative:
+            if name in locations and reference not in locations:
+                x, y = locations[name]
+                locations[reference] = (x - dx, y - dy)
+                changed = True
+            elif reference in locations and name not in locations:
+                x, y = locations[reference]
+                locations[name] = (x + dx, y + dy)
+                changed = True
+
+        for name, first, second in between:
+            if name in locations:
+                x, y = locations[name]
+                if first in locations and second not in locations:
+                    first_x, first_y = locations[first]
+                    locations[second] = (
+                        2 * x - first_x,
+                        2 * y - first_y,
+                    )
+                    changed = True
+                elif second in locations and first not in locations:
+                    second_x, second_y = locations[second]
+                    locations[first] = (
+                        2 * x - second_x,
+                        2 * y - second_y,
+                    )
+                    changed = True
+            elif first in locations and second in locations:
+                first_x, first_y = locations[first]
+                second_x, second_y = locations[second]
+                locations[name] = (
+                    (first_x + second_x) // 2,
+                    (first_y + second_y) // 2,
+                )
+                changed = True
+
+    shovel_x, shovel_y = locations["SHOVEL"]
+
+    print("Day 7")
+    print("#First Part")
+    print(f"solution: {shovel_x},{shovel_y}")
